@@ -4,7 +4,7 @@ Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13
 
 ## Installation et premier lancement
 
-1. Téléchargez `JellyH-macOS-0.1.0-arm64.zip` dans les [versions publiées](https://github.com/gringo1er-rgb/jellyh-macos/releases/latest). Décompressez l’archive et glissez `JellyH.app` dans **Applications**.
+1. Téléchargez `JellyH-macOS-0.1.0-arm64.zip` **à la racine de ce dépôt** (fichier Git LFS), décompressez l’archive et glissez `JellyH.app` dans **Applications**.
 2. Ouvrez JellyH. Si macOS indique qu’Apple ne peut pas vérifier l’app, fermez l’alerte.
 3. Allez dans ** → Réglages Système → Confidentialité et sécurité → Sécurité**. Cliquez sur **Ouvrir quand même** et confirmez. Si le bouton n’apparaît pas, essayez de lancer JellyH de nouveau : l’option reste disponible environ une heure après la tentative.
 4. Ajoutez l’adresse de votre serveur Jellyfin dans l’application.
