@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory(prefix='jellyh-mac-package-') as name:
     settings = plistlib.loads(plist.read_bytes())
     settings.update(CFBundleName='JellyH', CFBundleDisplayName='JellyH',
         CFBundleIdentifier='app.jellyh.desktop', CFBundleIconFile='JellyH.icns',
-        CFBundleShortVersionString='0.1.0', CFBundleVersion='0.1.0',
+        CFBundleShortVersionString='0.2.0', CFBundleVersion='0.2.0',
         NSLocalNetworkUsageDescription='JellyH se connecte au serveur Jellyfin que vous indiquez.')
     plist.write_bytes(plistlib.dumps(settings, fmt=plistlib.FMT_BINARY))
     frameworks = bundle / 'Contents/Frameworks'
@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix='jellyh-mac-package-') as name:
     # Validate the ad-hoc Mach-O pages and the signed Info.plist/resource slots.
     for signed in (bundle, *helpers):
         verify_ad_hoc(signed)
-    result = out / 'JellyH-macOS-0.1.0-arm64.zip'
+    result = out / 'JellyH-macOS-0.2.0-arm64.zip'
     if result.exists():
         result.unlink()
     subprocess.run(['zip','-q','-r','-y',str(result),bundle.name],cwd=work,check=True)

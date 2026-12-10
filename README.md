@@ -1,10 +1,16 @@
 # JellyH pour macOS
 
-Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**. Accueil à bandeau compact, fond anthracite en option, médiathèques et fiches. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
+Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**, aligné sur les fonctionnalités de JellyH TV 0.4.1 : accueil à bandeau compact, fond anthracite en option, médiathèques et fiches, **distribution** sur les fiches (photo, nom, rôle), navigation **série → saisons → épisodes → fiche d’épisode**, et badge **lu / non lu interactif** qui lit et met à jour la valeur réelle du serveur. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
+
+## Nouveautés 0.2.0
+
+- Distribution sur les fiches de films, saisons, séries et épisodes (photo de l’acteur, initiales à défaut).
+- Depuis une série : la saison choisie ouvre la liste de ses épisodes ; un épisode choisit ouvre sa fiche (résumé, état lu / non lu, bouton de lecture, crédits) au lieu de lancer la lecture.
+- Badge lu / non lu cliquable sur la fiche : marquer comme vu ou non vu appelle le serveur, et le badge reflète la valeur réelle du compte.
 
 ## Installation et premier lancement
 
-1. Téléchargez `JellyH-macOS-0.1.0-arm64.zip` **à la racine de ce dépôt** (fichier Git LFS), décompressez l’archive et glissez `JellyH.app` dans **Applications**.
+1. Téléchargez `JellyH-macOS-0.2.0-arm64.zip` **à la racine de ce dépôt** (fichier Git LFS), décompressez l’archive et glissez `JellyH.app` dans **Applications**.
 2. Ouvrez JellyH. Si macOS indique qu’Apple ne peut pas vérifier l’app, fermez l’alerte.
 3. Allez dans ** → Réglages Système → Confidentialité et sécurité → Sécurité**. Cliquez sur **Ouvrir quand même** et confirmez. Si le bouton n’apparaît pas, essayez de lancer JellyH de nouveau : l’option reste disponible environ une heure après la tentative.
 4. Ajoutez l’adresse de votre serveur Jellyfin dans l’application.

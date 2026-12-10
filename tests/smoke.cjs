@@ -10,7 +10,10 @@ const fs = require('node:fs/promises');
     const lan = Object.values(os.networkInterfaces()).flat().find(x => x && x.family === 'IPv4' && !x.internal)?.address || '127.0.0.1';
     const userId = 'c0d3d5ac52914241b3eeacf46e38e262';
     const serverId = '95e2633f1fa7491883ef3811271bf357';
-    const item = { Id:'3295a2c3dd65402384d78f7c28bcbd01', Type:'Movie', MediaType:'Video', ServerId:serverId, Name:'Film de validation', Overview:'Résumé de validation.', ImageTags:{Primary:'poster'}, BackdropImageTags:['hero'], UserData:{PlaybackPositionTicks:0} };
+    const item = { Id:'3295a2c3dd65402384d78f7c28bcbd01', Type:'Movie', MediaType:'Video', ServerId:serverId, Name:'Film de validation', Overview:'Résumé de validation.', ImageTags:{Primary:'poster'}, BackdropImageTags:['hero'], UserData:{PlaybackPositionTicks:0,IsPlayed:false}, People:[
+        { Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' },
+        { Name:'Ben SansPhoto', Id:'person-2', Role:'Le vilain', Type:'Actor' }
+    ] };
     const user = { Id:userId, Name:'Test JellyH', ServerId:serverId, Policy:{IsAdministrator:false}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
     let logins = 0;
     const requests = [];
@@ -19,7 +22,7 @@ const fs = require('node:fs/promises');
         const p = req.url.split('?',1)[0].toLowerCase();
         requests.push([req.method,p]);
         res.setHeader('Access-Control-Allow-Origin','*');
-        res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+        res.setHeader('Access-Control-Allow-Methods','GET,POST,DELETE,OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || '*');
         if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
         if (p.includes('/images/')) {
@@ -33,6 +36,7 @@ const fs = require('node:fs/promises');
         else if (p.endsWith('/users/me') || p.endsWith(`/users/${userId}`)) data = user;
         else if (p.endsWith('/items/latest')) data = [item];
         else if (p.endsWith(`/items/${item.Id}`)) data = item;
+        else if (p.endsWith(`/playeditems/${item.Id}`)) { item.UserData.IsPlayed = req.method === 'POST'; data = item; }
         else if (p.endsWith('/thememedia')) data = { ThemeSongsResult:{OwnerId:item.Id,Items:[]},ThemeVideosResult:{OwnerId:item.Id,Items:[]},SoundtrackSongsResult:{OwnerId:item.Id,Items:[]} };
         else if (p.endsWith('/views') || p.endsWith('/userviews') || p.endsWith('/shows/nextup') || p.endsWith('/useritems/resume') || p.endsWith('/items') || p.endsWith('/similar') || p.endsWith('/collections')) data = {Items:[],TotalRecordCount:0};
         else if (p.includes('displaypreferences')) data = {Id:'usersettings',CustomPrefs:{}};
@@ -74,6 +78,20 @@ const fs = require('node:fs/promises');
         await home.getByRole('button',{name:`Ouvrir : ${item.Name}`}).first().click();
         await page.locator('.jhtv-details .jhtv-title').filter({hasText:item.Name}).waitFor();
         assert.ok(requests.some(([,path]) => path.endsWith(`/items/${item.Id}`)));
+        const cast = page.locator('.jhtv-details .jhtv-cast');
+        assert.equal(await cast.locator('.jhtv-actor').count(), 2);
+        assert.ok(await cast.locator('.jhtv-actor').first().evaluate(n => !!n.querySelector('.jhtv-face img') && /Ada Actrice/.test(n.textContent) && /L’héroïne/.test(n.textContent)));
+        assert.ok(await cast.getByText('Ben SansPhoto').evaluate(n => !!n.closest('.jhtv-actor').querySelector('.jhtv-face-initials')));
+        const badge = page.locator('.jhtv-details .jhtv-playstate');
+        assert.equal(await badge.innerText(), 'Non vu');
+        await badge.click();
+        await page.waitForFunction(() => document.querySelector('.jhtv-details .jhtv-playstate')?.textContent === 'Vu');
+        assert.ok(requests.some(([m,path]) => m === 'POST' && path.endsWith(`/playeditems/${item.Id}`)));
+        await page.waitForTimeout(450); // debounce anti double-déclenchement du badge
+        await badge.click();
+        await page.waitForFunction(() => document.querySelector('.jhtv-details .jhtv-playstate')?.textContent === 'Non vu');
+        assert.ok(requests.some(([m,path]) => m === 'DELETE' && path.endsWith(`/playeditems/${item.Id}`)));
+        console.log('Electron : distribution (photos, initiales) et bascule lu/non lu vers le serveur vérifiés.');
         console.log('Electron : connexion manuelle LAN, accueil compact, fond désactivable et fiche vérifiés.');
     } catch (e) {
         if (electron) { const p = await electron.firstWindow(); console.error(p.url(), (await p.locator('body').innerText()).slice(0,800)); }
