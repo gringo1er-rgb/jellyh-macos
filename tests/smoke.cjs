@@ -10,7 +10,7 @@ const fs = require('node:fs/promises');
     const lan = Object.values(os.networkInterfaces()).flat().find(x => x && x.family === 'IPv4' && !x.internal)?.address || '127.0.0.1';
     const userId = 'c0d3d5ac52914241b3eeacf46e38e262';
     const serverId = '95e2633f1fa7491883ef3811271bf357';
-    const item = { Id:'3295a2c3dd65402384d78f7c28bcbd01', Type:'Movie', MediaType:'Video', ServerId:serverId, Name:'Film de validation', Overview:'Résumé de validation.', ImageTags:{Primary:'poster'}, BackdropImageTags:['hero'], UserData:{PlaybackPositionTicks:0,IsPlayed:false}, People:[
+    const item = { Id:'3295a2c3dd65402384d78f7c28bcbd01', Type:'Movie', MediaType:'Video', ServerId:serverId, Name:'Film de validation', Overview:'Résumé de validation.', ImageTags:{Primary:'poster'}, BackdropImageTags:['hero'], UserData:{PlaybackPositionTicks:0,Played:false}, People:[
         { Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' },
         { Name:'Ben SansPhoto', Id:'person-2', Role:'Le vilain', Type:'Actor' }
     ] };
@@ -36,7 +36,7 @@ const fs = require('node:fs/promises');
         else if (p.endsWith('/users/me') || p.endsWith(`/users/${userId}`)) data = user;
         else if (p.endsWith('/items/latest')) data = [item];
         else if (p.endsWith(`/items/${item.Id}`)) data = item;
-        else if (p.endsWith(`/playeditems/${item.Id}`)) { item.UserData.IsPlayed = req.method === 'POST'; data = item; }
+        else if (p.endsWith(`/playeditems/${item.Id}`)) { item.UserData.Played = req.method === 'POST'; data = item; }
         else if (p.endsWith('/thememedia')) data = { ThemeSongsResult:{OwnerId:item.Id,Items:[]},ThemeVideosResult:{OwnerId:item.Id,Items:[]},SoundtrackSongsResult:{OwnerId:item.Id,Items:[]} };
         else if (p.endsWith('/views') || p.endsWith('/userviews') || p.endsWith('/shows/nextup') || p.endsWith('/useritems/resume') || p.endsWith('/items') || p.endsWith('/similar') || p.endsWith('/collections')) data = {Items:[],TotalRecordCount:0};
         else if (p.includes('displaypreferences')) data = {Id:'usersettings',CustomPrefs:{}};
