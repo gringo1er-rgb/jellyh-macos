@@ -14,6 +14,7 @@ archive = Path(sys.argv[1]).resolve()
 signer = Path(sys.argv[2]).resolve()
 root = Path(__file__).resolve().parent
 app_source = root / 'app'
+version = '0.2.3'
 out = root / 'out'
 out.mkdir(exist_ok=True)
 assert hashlib.file_digest(archive.open('rb'), 'sha256').hexdigest() == '6ccded869a1211225ae94258a0988429fe02aedbdafd979e09fb91c9445a01b3'
@@ -71,7 +72,7 @@ with tempfile.TemporaryDirectory(prefix='jellyh-mac-package-') as name:
     settings = plistlib.loads(plist.read_bytes())
     settings.update(CFBundleName='JellyH', CFBundleDisplayName='JellyH',
         CFBundleIdentifier='app.jellyh.desktop', CFBundleIconFile='JellyH.icns',
-        CFBundleShortVersionString='0.2.2', CFBundleVersion='0.2.2',
+        CFBundleShortVersionString=version, CFBundleVersion=version,
         NSLocalNetworkUsageDescription='JellyH se connecte au serveur Jellyfin que vous indiquez.')
     plist.write_bytes(plistlib.dumps(settings, fmt=plistlib.FMT_BINARY))
     frameworks = bundle / 'Contents/Frameworks'
@@ -87,13 +88,15 @@ with tempfile.TemporaryDirectory(prefix='jellyh-mac-package-') as name:
     # Validate the ad-hoc Mach-O pages and the signed Info.plist/resource slots.
     for signed in (bundle, *helpers):
         verify_ad_hoc(signed)
-    result = out / 'JellyH-macOS-0.2.2-arm64.zip'
+    result = out / f'JellyH-macOS-{version}-arm64.zip'
     if result.exists():
         result.unlink()
     subprocess.run(['zip','-q','-r','-y',str(result),bundle.name],cwd=work,check=True)
     with ZipFile(result) as z:
         assert z.testzip() is None
         assert z.read('JellyH.app/Contents/Resources/app/main.cjs') == (app_source / 'main.cjs').read_bytes()
+        for name in ('refresh.js', 'refresh.css'):
+            assert z.read(f'JellyH.app/Contents/Resources/app/assets/{name}') == (app_source / name).read_bytes()
         assert z.read('JellyH.app/Contents/Info.plist') == plist.read_bytes()
         assert z.read('JellyH.app/Contents/MacOS/Electron')[:4] == b'\xcf\xfa\xed\xfe'
         assert int.from_bytes(z.read('JellyH.app/Contents/MacOS/Electron')[4:8], 'little') == 0x0100000c, 'The package must be native Apple Silicon'

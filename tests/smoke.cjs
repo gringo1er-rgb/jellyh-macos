@@ -14,12 +14,23 @@ const fs = require('node:fs/promises');
         { Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' },
         { Name:'Ben SansPhoto', Id:'person-2', Role:'Le vilain', Type:'Actor' }
     ] };
+    const library = {Id:'lib-test', Name:'Films de test', CollectionType:'movies', Type:'CollectionFolder', ServerId:serverId};
+    const fixtures = new Map([
+        [item.Id,item],
+        ['series-test',{...item,Id:'series-test',Type:'Series',Name:'Série de test'}],
+        ['season-test',{...item,Id:'season-test',Type:'Season',Name:'Saison de test',SeriesId:'series-test',SeriesName:'Série de test',IndexNumber:1}],
+        ['episode-test',{...item,Id:'episode-test',Type:'Episode',Name:'Épisode de test',SeriesId:'series-test',SeriesName:'Série de test',ParentIndexNumber:1,IndexNumber:1}]
+    ]);
+    let newFilm = null;
+    let forbidScan = false;
+    const scans = [];
     const user = { Id:userId, Name:'Test JellyH', ServerId:serverId, Policy:{IsAdministrator:false}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
     let logins = 0;
     const requests = [];
     const serverInfo = { Id:serverId, ServerName:'JellyH Test', ProductName:'Jellyfin Server', Version:'12.4.0', StartupWizardCompleted:true };
     const api = http.createServer((req, res) => {
-        const p = req.url.split('?',1)[0].toLowerCase();
+        const url = new URL(req.url, 'http://fixture.invalid');
+        const p = url.pathname.toLowerCase();
         requests.push([req.method,p]);
         res.setHeader('Access-Control-Allow-Origin','*');
         res.setHeader('Access-Control-Allow-Methods','GET,POST,DELETE,OPTIONS');
@@ -34,11 +45,23 @@ const fs = require('node:fs/promises');
         else if (p.endsWith('/users/public')) data = [];
         else if (p.endsWith('/users/authenticatebyname')) { logins++; data = {User:user,AccessToken:'FIXTURE_ONLY',ServerId:serverId,SessionInfo:{Id:'fixture'}}; }
         else if (p.endsWith('/users/me') || p.endsWith(`/users/${userId}`)) data = user;
-        else if (p.endsWith('/items/latest')) data = [item];
-        else if (p.endsWith(`/items/${item.Id}`)) data = item;
+        else if (p.endsWith('/items/latest')) data = newFilm ? [item,newFilm] : [item];
+        else if (p.endsWith('/views') || p.endsWith('/userviews')) data = {Items:[library],TotalRecordCount:1};
+        else if (p.endsWith(`/items/${library.Id}`)) data = library;
+        else if (/\/items\/[^/]+$/.test(p) && fixtures.has(p.split('/').at(-1))) data = fixtures.get(p.split('/').at(-1));
+        else if (req.method==='POST' && p.endsWith('/refresh')) {
+            scans.push({path:p, metadata:url.searchParams.get('metadataRefreshMode'), images:url.searchParams.get('imageRefreshMode'), recursive:url.searchParams.get('Recursive')});
+            if (forbidScan) { res.writeHead(403); return res.end(); }
+            if (p.endsWith('/library/refresh')) newFilm = {...item, Id:'new-film', Name:'Film détecté après analyse'};
+            else if (p.endsWith(`/items/${library.Id}/refresh`)) newFilm.Name = 'Film modifié dans la médiathèque';
+            else if (fixtures.has(p.split('/').at(-2))) fixtures.get(p.split('/').at(-2)).Overview = 'Résumé réindexé par le serveur.';
+            else { res.writeHead(404); return res.end(); }
+            res.writeHead(204); return res.end();
+        }
         else if (p.endsWith(`/playeditems/${item.Id}`)) { item.UserData.Played = req.method === 'POST'; data = item; }
         else if (p.endsWith('/thememedia')) data = { ThemeSongsResult:{OwnerId:item.Id,Items:[]},ThemeVideosResult:{OwnerId:item.Id,Items:[]},SoundtrackSongsResult:{OwnerId:item.Id,Items:[]} };
-        else if (p.endsWith('/views') || p.endsWith('/userviews') || p.endsWith('/shows/nextup') || p.endsWith('/useritems/resume') || p.endsWith('/items') || p.endsWith('/similar') || p.endsWith('/collections')) data = {Items:[],TotalRecordCount:0};
+        else if (p.endsWith('/items') && url.searchParams.get('parentId')===library.Id) data = {Items:newFilm ? [item,newFilm] : [item],TotalRecordCount:newFilm ? 2 : 1};
+        else if (p.endsWith('/shows/nextup') || p.endsWith('/useritems/resume') || p.endsWith('/items') || p.endsWith('/similar') || p.endsWith('/collections')) data = {Items:[],TotalRecordCount:0};
         else if (p.includes('displaypreferences')) data = {Id:'usersettings',CustomPrefs:{}};
         res.writeHead(200, {'Content-Type':'application/json'});
         res.end(JSON.stringify(data));
@@ -75,6 +98,19 @@ const fs = require('node:fs/promises');
         await page.getByRole('button',{name:'Fond d’écran dynamique'}).click();
         await page.getByRole('button',{name:'Enregistrer'}).click();
         await page.locator('.jhtv-home-solid .jhtv-shelf').waitFor();
+        const drag = async target => {
+            const r = await target.boundingBox();
+            const x = r.x + r.width / 2, y = r.y + r.height / 2;
+            await page.mouse.move(x, y);
+            await page.mouse.down();
+            await page.mouse.move(x, y + 100, {steps:8});
+            await page.mouse.up();
+        };
+        await drag(home.getByRole('button',{name:`Ouvrir : ${item.Name}`}).first());
+        await home.getByRole('button',{name:'Ouvrir : Film détecté après analyse'}).first().waitFor({timeout:5000});
+        assert.deepEqual(scans.map(x=>x.path), ['/library/refresh']);
+        assert.match(page.url(), /#\/home$/);
+        console.log('Electron : glisser à la souris sur une affiche actualise l’accueil sans ouvrir la fiche.');
         await home.getByRole('button',{name:`Ouvrir : ${item.Name}`}).first().click();
         await page.locator('.jhtv-details .jhtv-title').filter({hasText:item.Name}).waitFor();
         assert.ok(requests.some(([,path]) => path.endsWith(`/items/${item.Id}`)));
@@ -91,6 +127,42 @@ const fs = require('node:fs/promises');
         await badge.click();
         await page.waitForFunction(() => document.querySelector('.jhtv-details .jhtv-playstate')?.textContent === 'Non vu');
         assert.ok(requests.some(([m,path]) => m === 'DELETE' && path.endsWith(`/playeditems/${item.Id}`)));
+        const hero = await page.locator('.jhtv-details:visible .jhtv-hero').boundingBox();
+        await page.mouse.move(hero.x+20, hero.y+20);
+        // Pixel-mode wheel deltas as emitted when pulling down with two fingers at the top.
+        for (let i=0; i<4; i++) await page.mouse.wheel(0,-24);
+        await page.getByText('Résumé réindexé par le serveur.', {exact:true}).waitFor();
+        assert.deepEqual(scans[1], {path:`/items/${item.Id}/refresh`,metadata:'Default',images:'Default',recursive:'false'});
+        assert.match(page.url(), new RegExp(`#\\/details\\?id=${item.Id}`));
+        await page.locator('.jhtv-details:visible .jhtv-menu').getByText(library.Name,{exact:true}).click();
+        const grid = page.locator('.jhtv-library:visible .jhtv-gridwrap');
+        await grid.getByText('Film détecté après analyse',{exact:true}).waitFor();
+        const gridBox = await grid.boundingBox();
+        await page.mouse.move(gridBox.x+30, gridBox.y+35);
+        await page.mouse.wheel(160,-96);
+        await page.waitForTimeout(300);
+        assert.equal(scans.length,2,'un geste horizontal ne doit pas déclencher de scan');
+        await drag(grid.getByText(item.Name,{exact:true}).first());
+        await grid.getByText('Film modifié dans la médiathèque',{exact:true}).waitFor();
+        assert.deepEqual(scans[2], {path:`/items/${library.Id}/refresh`,metadata:'Default',images:'Default',recursive:'true'});
+        assert.match(page.url(), /#\/movies\?/);
+        const detail = page.locator('.jhtv-details:visible');
+        for (const [id, recursive] of [['series-test','true'],['season-test','true'],['episode-test','false']]) {
+            await page.evaluate(id=>{ location.hash = `/details?id=${id}`; },id);
+            await detail.getByText('Résumé de validation.',{exact:true}).waitFor();
+            await drag(detail.getByText('Résumé de validation.',{exact:true}));
+            await detail.getByText('Résumé réindexé par le serveur.',{exact:true}).waitFor();
+            assert.deepEqual(scans.at(-1),{path:`/items/${id}/refresh`,metadata:'Default',images:'Default',recursive});
+        }
+        assert.equal(scans.length,6,'un seul scan par geste');
+        forbidScan = true;
+        fixtures.get('episode-test').Overview = 'Résumé relu sans autorisation de scan.';
+        await drag(detail.getByText('Résumé réindexé par le serveur.',{exact:true}));
+        await detail.getByText('Résumé relu sans autorisation de scan.',{exact:true}).waitFor();
+        await page.locator('.jhtv-desktop-refresh').filter({hasText:'Analyse non autorisée pour ce compte.'}).waitFor();
+        assert.equal(scans.length,7);
+        console.log('Electron : série et saison récursives, épisode seul ; le refus serveur ne bloque pas le rechargement.');
+        console.log('Electron : geste trackpad simulé sur fiche, scan ciblé dans une médiathèque et geste horizontal ignoré.');
         console.log('Electron : distribution (photos, initiales) et bascule lu/non lu vers le serveur vérifiés.');
         console.log('Electron : connexion manuelle LAN, accueil compact, fond désactivable et fiche vérifiés.');
     } catch (e) {
