@@ -35,7 +35,10 @@ for pattern, replacement in (
         raise SystemExit(f'Shell marker missing: {pattern}')
 html = html.replace('JellyH TV', 'JellyH')
 p.write_text(html)
-(assets / 'desktop.js').write_text("'use strict';\nwindow.JellyHTvPreview = true;\nlocalStorage.setItem('layout', 'desktop-legacy');\n")
+import re as _re
+_m = _re.search(r"^version = '([^']+)'", (root / 'package_macos.py').read_text(), _re.M)
+_ver = _m.group(1) if _m else '0.0.0'
+(assets / 'desktop.js').write_text("'use strict';\nwindow.JellyHTvPreview = true;\nwindow.JELLYH_VERSION = '%s';\nlocalStorage.setItem('layout', 'desktop-legacy');\n" % _ver)
 for name in ('refresh.js', 'refresh.css'):
     shutil.copyfile(root / 'app' / name, assets / name)
 p = www / 'config.json'
