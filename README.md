@@ -1,6 +1,10 @@
 # JellyH pour macOS
 
-Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**, aligné sur les fonctionnalités de JellyH TV 0.4.5 : accueil à bandeau compact, fond anthracite en option, médiathèques et fiches, **distribution** sur les fiches (photo, nom, rôle), navigation **série → saisons → épisodes → fiche d’épisode**, et badge **lu / non lu interactif** qui lit et met à jour la valeur réelle du serveur. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
+Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**, aligné sur les fonctionnalités de JellyH TV 0.4.6 : accueil à bandeau compact, fond anthracite en option, médiathèques et fiches, **distribution** sur les fiches (photo, nom, rôle), navigation **série → saisons → épisodes → fiche d’épisode**, et badge **lu / non lu interactif** qui lit et met à jour la valeur réelle du serveur. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
+
+## Nouveauté 0.2.6 — tris par type de médiathèque
+
+- Films : nouvelle option « Date de sortie ». Séries : nouvelle option « Sortie du dernier épisode » (date du dernier épisode diffusé), comme le client web officiel.
 
 ## Nouveauté 0.2.5 — tri mémorisé
 
@@ -32,7 +36,7 @@ Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13
 
 ## Installation et premier lancement
 
-1. Téléchargez `JellyH-macOS-0.2.5-arm64.zip` depuis les [releases](https://github.com/gringo1er-rgb/jellyh-macos/releases/latest) ou **à la racine de ce dépôt** (fichier Git LFS). Décompressez l’archive et glissez `JellyH.app` dans **Applications**.
+1. Téléchargez `JellyH-macOS-0.2.6-arm64.zip` depuis les [releases](https://github.com/gringo1er-rgb/jellyh-macos/releases/latest) ou **à la racine de ce dépôt** (fichier Git LFS). Décompressez l’archive et glissez `JellyH.app` dans **Applications**.
 2. Ouvrez JellyH. Si macOS indique qu’Apple ne peut pas vérifier l’app, fermez l’alerte.
 3. Allez dans ** → Réglages Système → Confidentialité et sécurité → Sécurité**. Cliquez sur **Ouvrir quand même** et confirmez. Si le bouton n’apparaît pas, essayez de lancer JellyH de nouveau : l’option reste disponible environ une heure après la tentative.
 4. Ajoutez l’adresse de votre serveur Jellyfin dans l’application.
@@ -41,7 +45,7 @@ L’application n’est pas notariée par Apple. L’exception ne vaut que pour 
 
 ## Reproduction
 
-1. Télécharger le WGT non signé de [JellyH TV 0.4.5](https://github.com/gringo1er-rgb/jellyh-tv/releases/tag/v0.4.5) et vérifier `SHA256SUMS.txt`. Ce dépôt macOS contient l’adaptateur Electron et ses outils de construction, pas le client Samsung.
+1. Télécharger le WGT non signé de [JellyH TV 0.4.6](https://github.com/gringo1er-rgb/jellyh-tv/releases/tag/v0.4.6) et vérifier `SHA256SUMS.txt`. Ce dépôt macOS contient l’adaptateur Electron et ses outils de construction, pas le client Samsung.
 2. `python3 prepare_web.py /chemin/JellyH-TV-0.4.3-unsigned.wgt` génère les assets de bureau dans `app/assets`. Cette étape n’ajoute ni le shell Samsung ni son API native. Le script accepte aussi un arbre de sources JellyH TV avec `www/` déjà compilé.
 3. Télécharger `electron-v45.7.0-darwin-arm64.zip` depuis Electron, et `rcodesign` depuis apple-platform-rs (0.29.0 vérifié). Avec Pillow, `unzip` et `zip` disponibles : `python3 package_macos.py /chemin/electron-v45.7.0-darwin-arm64.zip /chemin/rcodesign`. Le script vérifie le ZIP amont, assemble le bundle, signe en ad hoc et vérifie les empreintes des pages Mach-O, du manifeste et du sceau des ressources du programme et des helpers.
 4. Test headless Linux du même renderer : `ELECTRON=/chemin/electron PLAYWRIGHT_MODULE=/chemin/playwright-core node tests/smoke.cjs`. Le test utilise un serveur Jellyfin simulé sur le réseau local et vérifie les gestes (trackpad simulé), les requêtes d’analyse, l’accueil et les fiches. Il ne valide ni le geste sur un trackpad physique, ni Gatekeeper, ni la lecture d’un film.

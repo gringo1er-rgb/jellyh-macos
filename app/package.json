@@ -1,6 +1,6 @@
 {
   "name": "jellyh-macos",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "productName": "JellyH",
   "main": "main.cjs",
   "private": true
