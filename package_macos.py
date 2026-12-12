@@ -14,7 +14,7 @@ archive = Path(sys.argv[1]).resolve()
 signer = Path(sys.argv[2]).resolve()
 root = Path(__file__).resolve().parent
 app_source = root / 'app'
-version = '0.2.4'
+version = '0.2.5'
 out = root / 'out'
 out.mkdir(exist_ok=True)
 assert hashlib.file_digest(archive.open('rb'), 'sha256').hexdigest() == '6ccded869a1211225ae94258a0988429fe02aedbdafd979e09fb91c9445a01b3'

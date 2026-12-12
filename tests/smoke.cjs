@@ -152,6 +152,12 @@ const fs = require('node:fs/promises');
         await grid.getByText('Film modifié dans la médiathèque',{exact:true}).waitFor();
         assert.deepEqual(scans[2], {path:`/items/${library.Id}/refresh`,metadata:'Default',images:'Default',recursive:'true'});
         assert.match(page.url(), /#\/movies\?/);
+        await page.locator('.jhtv-library:visible .jhtv-sort').click();
+        await page.locator('.jhtv-sortpanel button').filter({hasText:'Date d’ajout'}).click();
+        await page.locator('.jhtv-library:visible .jhtv-sort').filter({hasText:'Date d’ajout'}).waitFor();
+        await page.reload();
+        await page.locator('.jhtv-library:visible .jhtv-sort').filter({hasText:'Date d’ajout'}).waitFor();
+        console.log('Electron : le tri de la médiathèque survit au rechargement.');
         const detail = page.locator('.jhtv-details:visible');
         for (const [id, recursive] of [['series-test','true'],['season-test','true'],['episode-test','false']]) {
             await page.evaluate(id=>{ location.hash = `/details?id=${id}`; },id);
