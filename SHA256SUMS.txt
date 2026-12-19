@@ -1,1 +1,1 @@
-8c6f4761ff5723a01f984fa20e01479dcba1e2a031abcc9eabffb23fe97640d9  JellyH-macOS-0.2.14-arm64.zip
+bf54db38eea682b0ac81ceec1b1412a0c0e7e61a4ec8c8b92483f95e833517b4  JellyH-macOS-0.2.15-arm64.zip
