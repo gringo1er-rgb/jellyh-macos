@@ -1,6 +1,11 @@
 # JellyH pour macOS
 
-Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**, aligné sur les fonctionnalités de JellyH TV 0.4.18 : accueil à bandeau compact, fond anthracite en option, médiathèques et fiches, **distribution** sur les fiches (photo, nom, rôle), navigation **série → saisons → épisodes → fiche d’épisode**, et badge **lu / non lu interactif** qui lit et met à jour la valeur réelle du serveur. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
+Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**, aligné sur les fonctionnalités de JellyH TV 0.4.19 : accueil à bandeau compact, fond anthracite en option, médiathèques et fiches, **distribution** sur les fiches (photo, nom, rôle), navigation **série → saisons → épisodes → fiche d’épisode**, et badge **lu / non lu interactif** qui lit et met à jour la valeur réelle du serveur. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
+
+## Nouveauté 0.2.17 — recherche au clavier physique
+
+- La page **Rechercher** accepte le **clavier réel** : lettres, chiffres, ponctuation, espace et retour arrière tapent directement, les résultats se lancent après une courte pause. Le clavier virtuel reste affiché et utilisable à la souris.
+- Bundle JellyH TV **0.4.19**.
 
 ## Nouveauté 0.2.16 — titres supprimés : plus d'écran vide
 
