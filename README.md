@@ -2,6 +2,11 @@
 
 Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**, aligné sur les fonctionnalités de JellyH TV 0.5.0 : interface modernisée et fluide 60 fps, accueil à bandeau compact, fond anthracite en option, médiathèques et fiches, **distribution** sur les fiches (photo, nom, rôle), navigation **série → saisons → épisodes → fiche d’épisode**, et badge **lu / non lu interactif** qui lit et met à jour la valeur réelle du serveur. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
 
+## Nouveauté 0.3.1 — autorisation d’un client par Connexion rapide (Quick Connect)
+
+- **Bouton « Connexion rapide »** en bas du rail latéral (accessible sur l’accueil, les médiathèques, les fiches et la recherche) pour saisir le code à 6 chiffres d’un autre appareil (TV Samsung, téléphone, navigateur…) et l’autoriser en un clic (`POST /QuickConnect/Authorize`).
+- Sélection du compte à autoriser si le compte connecté est administrateur, avertissement explicite si la connexion rapide est désactivée côté serveur (`GET /QuickConnect/Enabled`), fermeture à la touche Échap ou par clic extérieur.
+
 ## Nouveauté 0.3.0 — interface modernisée, navigation fluide et intégration macOS
 
 - **Navigation fluide 60 fps (*smooth*)** : défilement animé `cubic ease-out` interruptible sur l’accueil (rangées horizontales et étagère verticale), les médiathèques, les fiches (épisodes et distribution), la recherche et le rail latéral.
