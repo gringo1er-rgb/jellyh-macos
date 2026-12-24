@@ -1,6 +1,40 @@
 .jhtv-desktop-refresh {
-    position:fixed; z-index:999; top:16px; left:50%; transform:translateX(-50%);
-    padding:8px 18px; border:1px solid #567281; border-radius:1.2em;
-    max-width:calc(100vw - 32px); background:#12232e; color:#e4edf0;
-    font:500 14px/1.35 system-ui,sans-serif; text-align:center; pointer-events:none;
+    position:fixed; z-index:999; top:18px; left:50%; transform:translateX(-50%);
+    padding:8px 20px; border:1px solid rgba(168,244,255,.38); border-radius:999px;
+    max-width:calc(100vw - 32px); background:rgba(14,27,38,.94); color:#eaf6f8;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 12px 32px rgba(0,0,0,.55), 0 0 18px rgba(168,244,255,.16);
+    font:600 13.5px/1.35 system-ui,-apple-system,sans-serif; text-align:center; pointer-events:none;
+    animation:jhtv-refresh-in 180ms cubic-bezier(.22,1,.36,1);
+}
+@keyframes jhtv-refresh-in {
+    from { opacity:0; transform:translate(-50%,-8px); }
+    to { opacity:1; transform:translate(-50%,0); }
+}
+
+/* Finitions bureau macOS : sélection propre, barre de titre intégrée et zone de déplacement fenêtre. */
+.jhtv { -webkit-user-select:none; user-select:none; }
+.jhtv-info-v { -webkit-user-select:text; user-select:text; cursor:text; }
+.jhtv-track, .jhtv-cast { overscroll-behavior-x:contain; }
+.jhtv-shelf, .jhtv-gridwrap, .jhtv-results { overscroll-behavior-y:contain; }
+
+html.jellyh-macos .jhtv-menu {
+    padding-top:3.25em;
+}
+html.jellyh-macos .jhtv-menu::before {
+    content:'';
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    height:34px;
+    z-index:15;
+    -webkit-app-region:drag;
+}
+html.jellyh-macos .jhtv-loupe {
+    -webkit-app-region:no-drag;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jhtv-desktop-refresh { animation:none; }
 }

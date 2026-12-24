@@ -48,7 +48,9 @@ let window;
 function makeWindow() {
     window = new BrowserWindow({
         title:'JellyH', width:1280, height:800, minWidth:860, minHeight:540,
-        backgroundColor:'#0b1118', webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}
+        backgroundColor:'#0b1118',
+        ...(process.platform === 'darwin' ? { titleBarStyle:'hiddenInset', trafficLightPosition:{ x:16, y:16 } } : {}),
+        webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}
     });
     const contents = window.webContents;
     contents.setWindowOpenHandler(() => ({action:'deny'}));

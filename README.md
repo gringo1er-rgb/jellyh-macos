@@ -1,6 +1,13 @@
 # JellyH pour macOS
 
-Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**, aligné sur les fonctionnalités de JellyH TV 0.4.22 : accueil à bandeau compact, fond anthracite en option, médiathèques et fiches, **distribution** sur les fiches (photo, nom, rôle), navigation **série → saisons → épisodes → fiche d’épisode**, et badge **lu / non lu interactif** qui lit et met à jour la valeur réelle du serveur. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
+Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**, aligné sur les fonctionnalités de JellyH TV 0.5.0 : interface modernisée et fluide 60 fps, accueil à bandeau compact, fond anthracite en option, médiathèques et fiches, **distribution** sur les fiches (photo, nom, rôle), navigation **série → saisons → épisodes → fiche d’épisode**, et badge **lu / non lu interactif** qui lit et met à jour la valeur réelle du serveur. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
+
+## Nouveauté 0.3.0 — interface modernisée, navigation fluide et intégration macOS
+
+- **Navigation fluide 60 fps (*smooth*)** : défilement animé `cubic ease-out` interruptible sur l’accueil (rangées horizontales et étagère verticale), les médiathèques, les fiches (épisodes et distribution), la recherche et le rail latéral.
+- **Animations GPU & finitions visuelles** : zoom subtil et halo cyan lumineux au survol/focus, mise en valeur de la rangée active, crossfade cinématique des décors avec pré-décodage asynchrone (`img.decode()`), dégradés Hero adoucis, note et durée ajoutées au bandeau Hero, barres de progression et badges « Vu » affinés, badge de version **`v0.3.0`** pilule sous le logo.
+- **Intégration macOS soignée** : barre de titre intégrée (`hiddenInset`) avec feux tricolores harmonisés au-dessus du logo dans le rail latéral, zone de déplacement fenêtre sur le haut du rail et du bandeau Hero, pilule « Tirer pour actualiser » en verre dépoli.
+- **Bundle JellyH TV 0.5.0** (restauration du focus renforcée au retour de fiche, respect intégral de `prefers-reduced-motion`).
 
 ## Nouveauté 0.2.19 — infos média et suppression selon les droits
 
