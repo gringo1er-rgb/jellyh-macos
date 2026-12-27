@@ -2,6 +2,10 @@
 
 Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**, aligné sur les fonctionnalités de JellyH TV 0.5.0 : interface modernisée et fluide 60 fps, accueil à bandeau compact, fond anthracite en option, médiathèques et fiches, **distribution** sur les fiches (photo, nom, rôle), navigation **série → saisons → épisodes → fiche d’épisode**, et badge **lu / non lu interactif** qui lit et met à jour la valeur réelle du serveur. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
 
+## Nouveauté 0.3.5 — correction des épisodes orphelins (ex. dossier Temp)
+
+- Ne plus interroger `/Items` ou `/Shows/.../Episodes` avec un `SeasonId`/`SeriesId` GUID zéro (`00000000…`) : plus d’épisodes de séries aléatoires sur les fichiers isolés dans un dossier temporaire (bundle TV **0.5.4**).
+
 ## Nouveauté 0.3.4 — correction effective des tuiles séries en doublon
 
 - Intègre le bundle web régénéré (**0.5.3**) corrigeant définitivement les tuiles séries en doublon et la navigation sur l’accueil.
