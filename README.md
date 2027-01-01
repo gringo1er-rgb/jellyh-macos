@@ -2,6 +2,18 @@
 
 Client Jellyfin indépendant pour **Mac Apple Silicon (M1 et suivants), macOS 13 ou ultérieur**, aligné sur les fonctionnalités de JellyH TV 0.5.0 : interface modernisée et fluide 60 fps, accueil à bandeau compact, fond anthracite en option, médiathèques et fiches, **distribution** sur les fiches (photo, nom, rôle), navigation **série → saisons → épisodes → fiche d’épisode**, et badge **lu / non lu interactif** qui lit et met à jour la valeur réelle du serveur. Le lecteur est celui de Jellyfin Web. Aucun serveur ni identifiant n’est préconfiguré. Pas de Chromecast.
 
+## Aperçu de l’interface
+
+![Accueil JellyH macOS](docs/screenshots/accueil.jpg)
+
+| Fiche film & distribution cliquable | Fiche acteur & filmographie |
+| :---: | :---: |
+| ![Fiche film JellyH macOS](docs/screenshots/fiche-film.jpg) | ![Fiche acteur JellyH macOS](docs/screenshots/fiche-acteur.jpg) |
+
+| Médiathèque paginée & filtres de tri | Autorisation Connexion rapide (Quick Connect) |
+| :---: | :---: |
+| ![Médiathèque JellyH macOS](docs/screenshots/mediatheque.jpg) | ![Connexion rapide JellyH macOS](docs/screenshots/connexion-rapide.jpg) |
+
 ## Nouveauté 0.3.6 — fiches acteurs cliquables avec filmographie
 
 - Cliquer ou valider une vignette d’acteur dans la « Distribution » d’un film ou d’un épisode ouvre sa fiche complète : portrait, dates et lieu de naissance, biographie extensible, et grilles **Films** et **Séries** (y compris apparitions en invité) (bundle TV **0.5.6**).
